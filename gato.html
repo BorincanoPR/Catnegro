@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Gato Negro Bros</title>
+<title>Gato Negro</title>
 <style>
 :root{
   --bg:#090b10;
@@ -452,7 +452,7 @@ canvas{ border-radius:10px; }
       <button id="bp" class="pause-btn" aria-label="Pausa (P)">pausa</button>
     </div>
 
-    <div class="signature">pipe console</div>
+    <div class="signature">gato.negro</div>
 
     <!-- Control derecho: Botones J (Brincar) y F (Disparar comida) -->
     <div class="pad-right">
@@ -1344,61 +1344,124 @@ function draw() {
     g.save();
     g.translate(0, dy / 2);
 
-    const cardW = Math.min(W - 36, 560);
-    const cardH = 268;
-    const cardX = W / 2 - cardW / 2;
-    const cardY = 96;
+    /* ---------- Tarjeta con forma de casita de gato ---------- */
+    const sm = W < 600;
+    const bodyW = Math.min(W - 56, 520), roofW = bodyW + 36, roofH = 76;
+    const cx = W / 2, bx = cx - bodyW / 2;
+    const titleSz = sm ? 26 : 36, lh = sm ? 15 : 19, innerW = bodyW - 44, btnH = 40;
+    const T = {title: 'GATO NEGRO', over: '¡GAME OVER!', win: '¡LLEGASTE A CASA!', next: '¡NIVEL ' + P.n.slice(0, 3) + ' COMPLETO!'};
 
-    g.fillStyle = 'rgba(18, 22, 33, 0.94)';
-    g.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-    g.lineWidth = 2;
-    g.beginPath();
-    g.roundRect(cardX, cardY, cardW, cardH, 22);
-    g.fill();
-    g.stroke();
-
-    g.fillStyle = '#00e5ff';
-    g.beginPath();
-    g.roundRect(cardX + 4, cardY + 24, 4, cardH - 48, 2);
-    g.fill();
-
-    g.fillStyle = '#ff4655';
-    g.beginPath();
-    g.roundRect(cardX + cardW - 8, cardY + 24, 4, cardH - 48, 2);
-    g.fill();
-
-    g.textAlign = 'center';
-
-    g.fillStyle = '#00e5ff';
-    g.font = '800 10px Inter, system-ui, sans-serif';
-
-    g.fillStyle = '#ffffff';
-    g.font = '900 ' + (W < 600 ? 24 : 36) + 'px Inter, Arial Black, sans-serif';
-    const T = {title: 'GATO NEGRO BROS', over: '¡GAME OVER!', win: '¡LLEGASTE A CASA!', next: '¡NIVEL ' + P.n.slice(0, 3) + ' COMPLETO!'};
-    g.fillText(T[state], W / 2, cardY + 64);
-
-    g.fillStyle = '#cbd5e1';
-    g.font = '600 ' + (W < 600 ? 11.5 : 14) + 'px Inter, system-ui, sans-serif';
+    let yy = 0;
+    const items = [];
+    const addPara = (txt, font, color, lineH) => {
+      g.font = font;
+      for (const l of wrapLines(txt, innerW)) { items.push({t: l, y: yy + lineH * 0.8, font, color}); yy += lineH; }
+      yy += 5;
+    };
+    const fs = '600 ' + (sm ? 11.5 : 14) + 'px Inter, system-ui, sans-serif';
     if (state === 'title') {
-      g.fillText('Recoge comida de gato y derrota a los perros guardianes', W / 2, cardY + 102);
-      g.fillText('Salta sobre ellos o dispara comida con [F] (solo si tienes comida)', W / 2, cardY + 125);
-      g.fillText('Cruceta / ← →: Mover  •  [J / ⬆]: Brincar  •  [F]: Disparar comida', W / 2, cardY + 148);
-      g.fillText('¡Agarra el collar del bloque: gigante 2x por 5 segundos y aplasta perros!', W / 2, cardY + 171);
-      g.font = '500 9.5px Inter, system-ui, sans-serif';
-      g.fillStyle = '#64748b';
-      g.fillText('Audio: Amada44 · Smser · Jeanot · earthcalling · Komiku · Monplaisir', W / 2, cardY + 196);
+      addPara('Recoge comida de gato y derrota a los perros guardianes', fs, '#f3e6cf', lh);
+      addPara('Salta sobre ellos o dispara comida con [F] (solo si tienes comida)', fs, '#f3e6cf', lh);
+      addPara('Cruceta / ← →: Mover  •  [J / ⬆]: Brincar  •  [F]: Disparar comida', fs, '#f3e6cf', lh);
+      addPara('¡Agarra el collar del bloque: gigante 2x por 5 segundos y aplasta perros!', fs, '#ffd98a', lh);
+      addPara('Audio: Amada44 · Smser · Jeanot · earthcalling · Komiku · Monplaisir', '500 9.5px Inter, system-ui, sans-serif', '#a38b6f', 12);
     } else {
-      g.font = '700 ' + (W < 600 ? 15 : 19) + 'px Inter, system-ui, sans-serif';
-      g.fillText('Puntuación: ' + score + '   •   Comida: ' + got, W / 2, cardY + 125);
+      addPara('Puntuación: ' + score + '   •   Comida: ' + got, '700 ' + (sm ? 15 : 19) + 'px Inter, system-ui, sans-serif', '#fff1d6', lh + 6);
     }
+    const bodyH = 18 + titleSz + 12 + yy + 8 + btnH + 22;
+    const totalH = 18 + roofH + 8 + bodyH;
+    const top = Math.max(6, 225 - totalH / 2);
+    const peakY = top + 18, baseY = peakY + roofH, bodyY = baseY + 8, bottom = bodyY + bodyH, rr = 16;
 
-    const pulse = 1 + Math.sin(t / 10) * 0.025;
-    const btnW = Math.min(cardW - 60, 320);
-    const btnH = 40;
-    const btnY = cardY + 212;
+    /* sombra en el suelo */
+    g.fillStyle = 'rgba(0,0,0,0.35)';
+    g.beginPath(); g.ellipse(cx, bottom + 2, roofW / 2, 8, 0, 0, 7); g.fill();
 
+    /* paredes de madera */
+    g.beginPath();
+    g.moveTo(bx, baseY);
+    g.lineTo(bx + bodyW, baseY);
+    g.lineTo(bx + bodyW, bottom - rr);
+    g.quadraticCurveTo(bx + bodyW, bottom, bx + bodyW - rr, bottom);
+    g.lineTo(bx + rr, bottom);
+    g.quadraticCurveTo(bx, bottom, bx, bottom - rr);
+    g.closePath();
+    const wood = g.createLinearGradient(0, baseY, 0, bottom);
+    wood.addColorStop(0, '#4b3427'); wood.addColorStop(1, '#2d1f17');
+    g.fillStyle = wood; g.fill();
+    g.save(); g.clip();
+    for (let x = bx + 30; x < bx + bodyW; x += 34) {
+      g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(x, baseY, 2, bottom - baseY);
+      g.fillStyle = 'rgba(255,255,255,0.05)'; g.fillRect(x + 2, baseY, 1.5, bottom - baseY);
+    }
+    g.restore();
+    g.lineWidth = 3; g.strokeStyle = '#1a110c'; g.lineJoin = 'round'; g.stroke();
+
+    /* techo rojo con tejas */
+    const roofPath = () => {
+      g.beginPath();
+      g.moveTo(cx - roofW / 2, baseY + 4); g.lineTo(cx, peakY); g.lineTo(cx + roofW / 2, baseY + 4); g.closePath();
+    };
+    roofPath();
+    const rg = g.createLinearGradient(0, peakY, 0, baseY);
+    rg.addColorStop(0, '#e8465e'); rg.addColorStop(1, '#a51d33');
+    g.fillStyle = rg; g.fill();
+    g.save(); g.clip();
+    g.strokeStyle = 'rgba(70,0,14,0.38)'; g.lineWidth = 2;
+    for (let r = 0, ry = peakY + 14; ry < baseY; r++, ry += 13) {
+      g.beginPath(); g.moveTo(cx - roofW / 2, ry); g.lineTo(cx + roofW / 2, ry); g.stroke();
+      const ty2 = Math.min(ry + 13, baseY + 1);
+      for (let x = cx - roofW / 2 + (r % 2 ? 0 : 12); x < cx + roofW / 2 - 4; x += 24) {
+        g.beginPath(); g.moveTo(x, ry); g.lineTo(x, ty2); g.stroke();
+      }
+    }
+    g.restore();
+    roofPath();
+    g.lineWidth = 4; g.strokeStyle = '#5c0c1b'; g.stroke();
+    g.fillStyle = '#6b1020';
+    g.fillRect(cx - roofW / 2 + 2, baseY + 1, roofW - 4, 8);
+
+    /* ventana redonda del ático */
     g.save();
-    g.translate(W / 2, btnY + btnH / 2);
+    g.shadowColor = 'rgba(255,200,90,0.8)'; g.shadowBlur = 12;
+    g.fillStyle = '#ffd98a';
+    g.beginPath(); g.arc(cx, baseY - 26, 13, 0, 7); g.fill();
+    g.restore();
+    g.lineWidth = 3; g.strokeStyle = '#3a1a10';
+    g.beginPath(); g.arc(cx, baseY - 26, 13, 0, 7); g.stroke();
+    g.lineWidth = 2;
+    g.beginPath(); g.moveTo(cx - 13, baseY - 26); g.lineTo(cx + 13, baseY - 26); g.moveTo(cx, baseY - 39); g.lineTo(cx, baseY - 13); g.stroke();
+
+    /* gato negro asomándose en la punta del techo */
+    g.fillStyle = '#0a0a10';
+    g.beginPath(); g.moveTo(cx - 14, peakY - 2); g.lineTo(cx - 11, peakY - 20); g.lineTo(cx - 2, peakY - 9); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(cx + 14, peakY - 2); g.lineTo(cx + 11, peakY - 20); g.lineTo(cx + 2, peakY - 9); g.closePath(); g.fill();
+    g.beginPath(); g.arc(cx, peakY + 4, 15, 0, 7); g.fill();
+    g.fillStyle = '#ffd23f';
+    g.beginPath(); g.ellipse(cx - 6, peakY + 2, 3.2, 4.2, 0, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(cx + 6, peakY + 2, 3.2, 4.2, 0, 0, 7); g.fill();
+    g.fillStyle = '#000';
+    g.beginPath(); g.ellipse(cx - 6, peakY + 2, 1, 3.2, 0, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(cx + 6, peakY + 2, 1, 3.2, 0, 0, 7); g.fill();
+    g.fillStyle = '#ff8fa3';
+    g.beginPath(); g.moveTo(cx - 2, peakY + 8); g.lineTo(cx + 2, peakY + 8); g.lineTo(cx, peakY + 11); g.closePath(); g.fill();
+
+    /* textos dentro de la casita */
+    g.textAlign = 'center';
+    g.lineJoin = 'round';
+    g.font = '900 ' + titleSz + 'px Inter, Arial Black, sans-serif';
+    const ty = bodyY + 18 + titleSz * 0.85;
+    g.lineWidth = 5; g.strokeStyle = '#1a110c'; g.strokeText(T[state], cx, ty);
+    g.fillStyle = '#fff1d6'; g.fillText(T[state], cx, ty);
+    const ty0 = bodyY + 18 + titleSz + 12;
+    for (const it of items) { g.font = it.font; g.fillStyle = it.color; g.fillText(it.t, cx, ty0 + it.y); }
+
+    /* botón */
+    const pulse = 1 + Math.sin(t / 10) * 0.025;
+    const btnW = Math.min(innerW, 320);
+    const btnY = bottom - 22 - btnH;
+    g.save();
+    g.translate(cx, btnY + btnH / 2);
     g.scale(pulse, pulse);
     g.fillStyle = '#ff4655';
     g.shadowColor = 'rgba(255, 70, 85, 0.5)';
@@ -1406,15 +1469,25 @@ function draw() {
     g.beginPath();
     g.roundRect(-btnW / 2, -btnH / 2, btnW, btnH, 20);
     g.fill();
-
     g.shadowBlur = 0;
     g.fillStyle = '#ffffff';
-    g.font = '800 ' + (W < 600 ? 12 : 14) + 'px Inter, system-ui, sans-serif';
+    g.font = '800 ' + (sm ? 12 : 14) + 'px Inter, system-ui, sans-serif';
     g.fillText((state === 'title' ? 'PULSA [A] O TOCA PARA JUGAR' : state === 'next' ? 'SIGUIENTE NIVEL (' + LV[lvl + 1].n.slice(0, 3) + ')' : 'VOLVER A INTENTAR'), 0, 5);
     g.restore();
 
     g.restore();
   }
+}
+
+function wrapLines(txt, maxW) {
+  const words = txt.split(' '), out = [];
+  let cur = '';
+  for (const w of words) {
+    const t = cur ? cur + ' ' + w : w;
+    if (g.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t;
+  }
+  if (cur) out.push(cur);
+  return out;
 }
 
 // ============================================================================
